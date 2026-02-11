@@ -1,0 +1,2818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DHL Talent Intelligence Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg-primary: #0b1121;
+    --bg-secondary: #111827;
+    --bg-card: #1a2332;
+    --bg-card-hover: #1e293b;
+    --bg-input: #0f172a;
+    --border: #1e3a5f;
+    --border-light: #2d4a6f;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent-blue: #3b82f6;
+    --accent-cyan: #06b6d4;
+    --accent-teal: #14b8a6;
+    --accent-purple: #8b5cf6;
+    --accent-amber: #f59e0b;
+    --accent-rose: #f43f5e;
+    --accent-green: #10b981;
+    --accent-orange: #f97316;
+    --quadrant-top-right: rgba(16, 185, 129, 0.06);
+    --quadrant-top-left: rgba(245, 158, 11, 0.06);
+    --quadrant-bottom-right: rgba(59, 130, 246, 0.06);
+    --quadrant-bottom-left: rgba(244, 63, 94, 0.04);
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, var(--bg-secondary) 0%, #0d1525 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .logo {
+    background: linear-gradient(135deg, var(--accent-amber), var(--accent-orange));
+    color: #000;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    letter-spacing: 1px;
+  }
+
+  .header-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .header-subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .role-badge {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--accent-blue);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid rgba(59, 130, 246, 0.25);
+  }
+
+  /* Main layout */
+  .main-container {
+    display: grid;
+    grid-template-columns: 280px 1fr 360px;
+    grid-template-rows: auto 1fr;
+    gap: 0;
+    height: calc(100vh - 65px);
+  }
+
+  /* Summary strip */
+  .summary-strip {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 1px;
+    background: var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .summary-card {
+    flex: 1;
+    background: var(--bg-secondary);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .summary-card:hover {
+    background: var(--bg-card);
+  }
+
+  .summary-card.active {
+    background: var(--bg-card);
+    border-bottom: 2px solid var(--accent-blue);
+  }
+
+  .summary-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .summary-icon.total { background: rgba(59, 130, 246, 0.15); }
+  .summary-icon.strong { background: rgba(16, 185, 129, 0.15); }
+  .summary-icon.moderate { background: rgba(245, 158, 11, 0.15); }
+  .summary-icon.development { background: rgba(244, 63, 94, 0.15); }
+  .summary-icon.shortlist { background: rgba(139, 92, 246, 0.15); }
+
+  .summary-number {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .summary-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+  }
+
+  /* Left panel - Controls */
+  .controls-panel {
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border);
+    padding: 20px;
+    overflow-y: auto;
+  }
+
+  .panel-section {
+    margin-bottom: 24px;
+  }
+
+  .panel-section-title {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+
+  .control-group {
+    margin-bottom: 16px;
+  }
+
+  .control-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  select, input[type="text"], input[type="range"] {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  select:focus, input:focus {
+    border-color: var(--accent-blue);
+  }
+
+  select option {
+    background: var(--bg-secondary);
+  }
+
+  .search-input {
+    position: relative;
+  }
+
+  .search-input input {
+    padding-left: 34px;
+  }
+
+  .search-input::before {
+    content: '⌕';
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  /* Lens buttons */
+  .lens-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .lens-btn {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    font-weight: 500;
+  }
+
+  .lens-btn:hover {
+    border-color: var(--accent-blue);
+    color: var(--text-primary);
+  }
+
+  .lens-btn.active {
+    background: rgba(59, 130, 246, 0.15);
+    border-color: var(--accent-blue);
+    color: var(--accent-blue);
+  }
+
+  /* Threshold slider */
+  .threshold-display {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    border: none;
+    padding: 0;
+    margin-top: 8px;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent-blue);
+    cursor: pointer;
+  }
+
+  /* RIASEC mini filter */
+  .riasec-filter {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .riasec-chip {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    opacity: 0.5;
+  }
+
+  .riasec-chip.active {
+    opacity: 1;
+    border-color: currentColor;
+  }
+
+  .riasec-chip.R { background: rgba(244, 63, 94, 0.15); color: #f43f5e; }
+  .riasec-chip.I { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+  .riasec-chip.A { background: rgba(168, 85, 247, 0.15); color: #a855f7; }
+  .riasec-chip.S { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+  .riasec-chip.E { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+  .riasec-chip.C { background: rgba(6, 182, 212, 0.15); color: #06b6d4; }
+
+  /* Center - Chart area */
+  .chart-area {
+    background: var(--bg-primary);
+    padding: 20px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .chart-title {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .chart-legend {
+    display: flex;
+    gap: 16px;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .chart-wrapper {
+    flex: 1;
+    position: relative;
+    min-height: 0;
+  }
+
+  .chart-wrapper canvas {
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .quadrant-labels {
+    position: absolute;
+    top: 60px;
+    left: 50px;
+    right: 20px;
+    bottom: 50px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .q-label {
+    position: absolute;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    opacity: 0.35;
+  }
+
+  .q-label.top-right { top: 8px; right: 8px; color: var(--accent-green); }
+  .q-label.top-left { top: 8px; left: 8px; color: var(--accent-amber); }
+  .q-label.bottom-right { bottom: 8px; right: 8px; color: var(--accent-blue); }
+  .q-label.bottom-left { bottom: 8px; left: 8px; color: var(--accent-rose); }
+
+  /* Right panel - Detail */
+  .detail-panel {
+    background: var(--bg-secondary);
+    border-left: 1px solid var(--border);
+    overflow-y: auto;
+    transition: all 0.3s;
+  }
+
+  .detail-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 40px;
+  }
+
+  .detail-empty-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.3;
+  }
+
+  .detail-empty-text {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .detail-content {
+    display: none;
+  }
+
+  .detail-content.visible {
+    display: block;
+  }
+
+  .detail-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .detail-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 18px;
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+
+  .detail-close:hover {
+    background: var(--bg-card);
+    color: var(--text-primary);
+  }
+
+  .candidate-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 18px;
+    margin-bottom: 12px;
+  }
+
+  .candidate-name {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .candidate-id {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .candidate-badges {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+
+  .badge-mbti {
+    background: rgba(139, 92, 246, 0.15);
+    color: var(--accent-purple);
+  }
+
+  .badge-riasec {
+    background: rgba(6, 182, 212, 0.15);
+    color: var(--accent-cyan);
+  }
+
+  .badge-tier {
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .badge-tier.strong {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--accent-green);
+  }
+
+  .badge-tier.moderate {
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--accent-amber);
+  }
+
+  .badge-tier.development {
+    background: rgba(244, 63, 94, 0.15);
+    color: var(--accent-rose);
+  }
+
+  .detail-section {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .detail-section-title {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+
+  /* Score bars */
+  .score-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    gap: 10px;
+  }
+
+  .score-label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    width: 80px;
+    flex-shrink: 0;
+  }
+
+  .score-bar-bg {
+    flex: 1;
+    height: 6px;
+    background: var(--bg-input);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+
+  .score-value {
+    font-size: 12px;
+    font-weight: 600;
+    width: 36px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* RIASEC bar chart in detail */
+  .riasec-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 80px;
+    padding-top: 8px;
+  }
+
+  .riasec-bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .riasec-bar {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    transition: height 0.5s ease;
+    min-height: 2px;
+  }
+
+  .riasec-bar-label {
+    font-size: 10px;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+
+  .riasec-bar-value {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  /* Radar chart */
+  .radar-container {
+    width: 100%;
+    height: 200px;
+  }
+
+  /* Composite scores */
+  .composite-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  .composite-item {
+    background: var(--bg-input);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .composite-value {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .composite-label {
+    font-size: 9px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 4px;
+  }
+
+  /* Shortlist button */
+  .shortlist-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    margin-top: 8px;
+  }
+
+  .shortlist-btn.add {
+    background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+    color: white;
+  }
+
+  .shortlist-btn.add:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+
+  .shortlist-btn.remove {
+    background: rgba(244, 63, 94, 0.15);
+    color: var(--accent-rose);
+    border: 1px solid rgba(244, 63, 94, 0.25);
+  }
+
+  /* Compare tray */
+  .compare-tray {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--bg-card);
+    border-top: 1px solid var(--border);
+    padding: 12px 32px;
+    display: none;
+    align-items: center;
+    gap: 16px;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+
+  .compare-tray.visible {
+    display: flex;
+  }
+
+  .compare-tray-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .compare-candidates {
+    display: flex;
+    gap: 8px;
+    flex: 1;
+    overflow-x: auto;
+  }
+
+  .compare-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .compare-chip-remove {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 0;
+    line-height: 1;
+  }
+
+  .compare-btn {
+    background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+
+  .compare-btn:hover {
+    opacity: 0.9;
+  }
+
+  /* Compare modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.visible {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 90vw;
+    max-width: 1100px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 24px;
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .modal-title {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 24px;
+    cursor: pointer;
+    padding: 4px 8px;
+  }
+
+  .compare-grid {
+    display: grid;
+    gap: 16px;
+  }
+
+  .compare-col {
+    background: var(--bg-card);
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid var(--border);
+  }
+
+  .compare-col-name {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .compare-col-badges {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .compare-radar-container {
+    height: 180px;
+    margin-bottom: 12px;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border-light); }
+
+  /* View toggle */
+  .view-toggle {
+    display: flex;
+    gap: 2px;
+    background: var(--bg-input);
+    border-radius: 8px;
+    padding: 2px;
+    border: 1px solid var(--border);
+  }
+
+  .view-toggle-btn {
+    padding: 6px 14px;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+
+  .view-toggle-btn.active {
+    background: var(--accent-blue);
+    color: white;
+  }
+
+  /* List view */
+  .list-view-container {
+    display: none;
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .list-view-container.visible {
+    display: block;
+  }
+
+  .list-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .list-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  .list-table th {
+    background: var(--bg-secondary);
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 10px 8px;
+    text-align: left;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .list-table th:hover {
+    color: var(--text-primary);
+  }
+
+  .list-table th .sort-arrow {
+    margin-left: 4px;
+    opacity: 0.3;
+  }
+
+  .list-table th.sorted .sort-arrow {
+    opacity: 1;
+    color: var(--accent-blue);
+  }
+
+  .list-table td {
+    padding: 8px;
+    border-bottom: 1px solid rgba(30, 58, 95, 0.4);
+    color: var(--text-secondary);
+    vertical-align: middle;
+  }
+
+  .list-table tr {
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .list-table tbody tr:hover {
+    background: var(--bg-card-hover);
+  }
+
+  .list-table tbody tr.shortlisted-row {
+    background: rgba(139, 92, 246, 0.05);
+  }
+
+  .list-table .hhg-mini {
+    display: flex;
+    gap: 2px;
+    align-items: center;
+  }
+
+  .list-table .hhg-mini-bar {
+    width: 28px;
+    height: 6px;
+    background: var(--bg-input);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .list-table .hhg-mini-fill {
+    height: 100%;
+    border-radius: 3px;
+  }
+
+  .list-checkbox {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent-purple);
+    cursor: pointer;
+  }
+
+  .list-bulk-actions {
+    display: flex;
+    gap: 8px;
+    padding: 8px 0;
+  }
+
+  .list-bulk-btn {
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg-input);
+    color: var(--text-secondary);
+    transition: all 0.2s;
+  }
+
+  .list-bulk-btn:hover {
+    border-color: var(--accent-blue);
+    color: var(--text-primary);
+  }
+
+  /* Print styles */
+  @media print {
+    body { background: white; color: black; }
+    .header, .controls-panel, .detail-panel, .compare-tray, .summary-strip, .chart-area { display: none !important; }
+    .modal-overlay { position: static; background: none; display: block !important; }
+    .modal-overlay.visible { display: block !important; }
+    .modal { max-height: none; border: none; background: white; width: 100%; max-width: 100%; padding: 0; }
+    .compare-grid { display: grid !important; }
+    .compare-col { background: white; border: 1px solid #ddd; page-break-inside: avoid; }
+    .compare-col-name, .modal-title { color: black; }
+    .composite-item { background: #f5f5f5; }
+    .composite-value, .composite-label, .score-value { color: #333 !important; }
+    .compare-radar-container { display: none; }
+    .modal-close { display: none; }
+  }
+
+  /* Responsive */
+  @media (max-width: 1200px) {
+    .main-container {
+      grid-template-columns: 240px 1fr 320px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <div class="logo">DHL</div>
+    <div>
+      <div class="header-title">Talent Intelligence Dashboard</div>
+      <div class="header-subtitle">Candidate Assessment &amp; Selection Platform</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="role-badge">Lean Six Sigma Black Belt Expert/Advisor</div>
+    <div style="color: var(--text-muted); font-size: 12px;">APAC Region</div>
+  </div>
+</header>
+
+<div class="summary-strip">
+  <div class="summary-card active" data-filter="all" onclick="filterByTier('all', this)">
+    <div class="summary-icon total">&#x1f465;</div>
+    <div>
+      <div class="summary-number" id="total-count">0</div>
+      <div class="summary-label">Total Candidates</div>
+    </div>
+  </div>
+  <div class="summary-card" data-filter="strong" onclick="filterByTier('strong', this)">
+    <div class="summary-icon strong">&#x2714;</div>
+    <div>
+      <div class="summary-number" id="strong-count" style="color: var(--accent-green);">0</div>
+      <div class="summary-label">Strong Fit</div>
+    </div>
+  </div>
+  <div class="summary-card" data-filter="moderate" onclick="filterByTier('moderate', this)">
+    <div class="summary-icon moderate">&#x25CB;</div>
+    <div>
+      <div class="summary-number" id="moderate-count" style="color: var(--accent-amber);">0</div>
+      <div class="summary-label">Moderate Fit</div>
+    </div>
+  </div>
+  <div class="summary-card" data-filter="development" onclick="filterByTier('development', this)">
+    <div class="summary-icon development">&#x25BD;</div>
+    <div>
+      <div class="summary-number" id="development-count" style="color: var(--accent-rose);">0</div>
+      <div class="summary-label">Development Needed</div>
+    </div>
+  </div>
+  <div class="summary-card" data-filter="shortlist" onclick="filterByTier('shortlist', this)">
+    <div class="summary-icon shortlist">&#x2605;</div>
+    <div>
+      <div class="summary-number" id="shortlist-count" style="color: var(--accent-purple);">0</div>
+      <div class="summary-label">Shortlisted</div>
+    </div>
+  </div>
+</div>
+
+<div class="main-container">
+  <!-- Left: Controls -->
+  <div class="controls-panel">
+    <div class="panel-section">
+      <div class="panel-section-title">Search</div>
+      <div class="search-input">
+        <input type="text" id="search" placeholder="Search candidates..." oninput="applyFilters()">
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-section-title">Colour Lens</div>
+      <div class="lens-grid">
+        <button class="lens-btn active" data-color="tier" onclick="setColorLens('tier', this)">Fit Tier</button>
+        <button class="lens-btn" data-color="riasec" onclick="setColorLens('riasec', this)">Interest</button>
+        <button class="lens-btn" data-color="mbti" onclick="setColorLens('mbti', this)">Preference</button>
+        <button class="lens-btn" data-color="casestudy" onclick="setColorLens('casestudy', this)">Case Study</button>
+        <button class="lens-btn" data-color="leadership" onclick="setColorLens('leadership', this)" style="grid-column: 1 / -1;">Leadership (H/H/G)</button>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-section-title">Y-Axis (Skills)</div>
+      <div class="control-group">
+        <select id="y-axis" onchange="updateChart()">
+          <option value="overall_skills">Overall Skills Fit</option>
+          <option value="hard_skills">Hard Skills Fit</option>
+          <option value="soft_skills">Soft Skills Fit</option>
+          <optgroup label="Individual Competencies">
+            <option value="DMAIC">DMAIC Methodology</option>
+            <option value="VSM">Value Stream Mapping</option>
+            <option value="CM">Change Management</option>
+            <option value="LD">Leadership</option>
+            <option value="DDM">Data-Driven Decisions</option>
+            <option value="IWA">Influencing w/o Authority</option>
+            <option value="TC">Training &amp; Coaching</option>
+            <option value="CCIM">Cross-Cultural Mgmt</option>
+            <option value="FUTURE">Future Skills</option>
+          </optgroup>
+          <optgroup label="Tiers">
+            <option value="domain">Domain Knowledge</option>
+            <option value="application">Application</option>
+            <option value="decision">Decision Making</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-section-title">X-Axis (Psychometric)</div>
+      <div class="control-group">
+        <select id="x-axis" onchange="updateChart()">
+          <option value="overall_psychometric">Overall Career Fit</option>
+          <option value="riasec_fit">Interest Profile Fit</option>
+          <option value="mbti_fit">Preference Profile Fit</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-section-title">Dot Size</div>
+      <div class="control-group">
+        <select id="dot-size" onchange="updateChart()">
+          <option value="experience">Years of Experience</option>
+          <option value="casestudy">Case Study Score</option>
+          <option value="projects">Projects Led</option>
+          <option value="certifications">Certifications</option>
+          <option value="countries">Countries Worked</option>
+          <option value="reports">Direct Reports</option>
+          <option value="overall">Overall Composite</option>
+          <option value="uniform">Uniform</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-section-title">Interest Profile Filter</div>
+      <div class="riasec-filter">
+        <span class="riasec-chip R active" onclick="toggleRiasec('R', this)">R</span>
+        <span class="riasec-chip I active" onclick="toggleRiasec('I', this)">I</span>
+        <span class="riasec-chip A active" onclick="toggleRiasec('A', this)">A</span>
+        <span class="riasec-chip S active" onclick="toggleRiasec('S', this)">S</span>
+        <span class="riasec-chip E active" onclick="toggleRiasec('E', this)">E</span>
+        <span class="riasec-chip C active" onclick="toggleRiasec('C', this)">C</span>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-section-title">Employer Filter</div>
+      <div class="control-group">
+        <select id="employer-filter" onchange="applyFilters()">
+          <option value="all">All Employers</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-section-title">Thresholds</div>
+      <div class="control-group">
+        <div class="control-label">Min Skills Fit</div>
+        <input type="range" id="min-skills" min="0" max="100" value="0" oninput="applyFilters(); document.getElementById('min-skills-val').textContent=this.value+'%'">
+        <div class="threshold-display">
+          <span>0%</span>
+          <span id="min-skills-val">0%</span>
+        </div>
+      </div>
+      <div class="control-group">
+        <div class="control-label">Min Psychometric Fit</div>
+        <input type="range" id="min-psych" min="0" max="100" value="0" oninput="applyFilters(); document.getElementById('min-psych-val').textContent=this.value+'%'">
+        <div class="threshold-display">
+          <span>0%</span>
+          <span id="min-psych-val">0%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Center: Chart -->
+  <div class="chart-area">
+    <div class="chart-header">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="chart-title" id="chart-title">Psychometric Fit vs Skills Fit</div>
+        <div class="view-toggle">
+          <button class="view-toggle-btn active" onclick="setViewMode('scatter', this)">Scatter Plot</button>
+          <button class="view-toggle-btn" onclick="setViewMode('list', this)">List View</button>
+        </div>
+      </div>
+      <div class="chart-legend" id="chart-legend"></div>
+    </div>
+    <div class="chart-wrapper" id="scatter-wrapper">
+      <div class="quadrant-labels">
+        <div class="q-label top-right">Strong Candidate</div>
+        <div class="q-label top-left">Skills Gap Risk</div>
+        <div class="q-label bottom-right">Profile Mismatch</div>
+        <div class="q-label bottom-left">Development Needed</div>
+      </div>
+      <div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--text-muted);opacity:0.6;z-index:1;pointer-events:none;">Click to inspect  |  Shift+click to shortlist</div>
+      <canvas id="scatterChart"></canvas>
+    </div>
+    <div class="list-view-container" id="list-view-container">
+      <div class="list-bulk-actions">
+        <button class="list-bulk-btn" onclick="compareChecked()">Compare Selected</button>
+        <button class="list-bulk-btn" onclick="shortlistChecked()">Shortlist Selected</button>
+      </div>
+      <table class="list-table">
+        <thead>
+          <tr>
+            <th style="width:32px;"><input type="checkbox" class="list-checkbox" id="list-check-all" onchange="toggleAllChecked(this.checked)"></th>
+            <th onclick="sortList('name')">Name <span class="sort-arrow">&#x25B4;</span></th>
+            <th onclick="sortList('compositeScore')">Composite <span class="sort-arrow">&#x25B4;</span></th>
+            <th onclick="sortList('overallSkills')">Skills <span class="sort-arrow">&#x25B4;</span></th>
+            <th onclick="sortList('overallPsychometric')">Career <span class="sort-arrow">&#x25B4;</span></th>
+            <th>H/H/G</th>
+            <th onclick="sortList('yearsExperience')">Exp <span class="sort-arrow">&#x25B4;</span></th>
+            <th onclick="sortList('employer')">Employer <span class="sort-arrow">&#x25B4;</span></th>
+            <th onclick="sortList('tier')">Status <span class="sort-arrow">&#x25B4;</span></th>
+          </tr>
+        </thead>
+        <tbody id="list-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Right: Detail panel -->
+  <div class="detail-panel">
+    <div class="detail-empty" id="detail-empty">
+      <div class="detail-empty-icon">&#x1F50D;</div>
+      <div class="detail-empty-text">
+        Click on any candidate in the scatter plot to view their detailed profile.<br><br>
+        <span style="font-size: 11px; color: var(--text-muted);">Use the lenses on the left to explore different dimensions.</span>
+      </div>
+    </div>
+    <div class="detail-content" id="detail-content">
+      <div class="detail-header">
+        <button class="detail-close" onclick="closeDetail()">&times;</button>
+        <div class="candidate-avatar" id="detail-avatar"></div>
+        <div class="candidate-name" id="detail-name"></div>
+        <div class="candidate-id" id="detail-id"></div>
+        <div class="candidate-badges" id="detail-badges"></div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">Composite Scores</div>
+        <div class="composite-grid" id="detail-composites"></div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">DHL Leadership Dimensions (Head / Heart / Guts)</div>
+        <div id="detail-hhg"></div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">Background</div>
+        <div id="detail-background"></div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">Competency Profile vs Benchmark</div>
+        <div class="radar-container">
+          <canvas id="radarChart"></canvas>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">Interest Profile</div>
+        <div class="riasec-bars" id="detail-riasec"></div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">Skills Breakdown</div>
+        <div id="detail-skills"></div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title" style="display:flex;align-items:center;gap:6px;">AI Summary <span style="font-size:8px;background:rgba(139,92,246,0.15);color:var(--accent-purple);padding:2px 6px;border-radius:4px;text-transform:none;letter-spacing:0;">Simulated</span></div>
+        <div id="detail-ai-summary" style="font-size:12px;line-height:1.6;color:var(--text-secondary);"></div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title" style="display:flex;align-items:center;gap:6px;">Recommended Interview Questions <span style="font-size:8px;background:rgba(139,92,246,0.15);color:var(--accent-purple);padding:2px 6px;border-radius:4px;text-transform:none;letter-spacing:0;">Simulated</span></div>
+        <div id="detail-interview-qs"></div>
+      </div>
+
+      <div class="detail-section">
+        <div id="shortlist-action"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Compare tray -->
+<div class="compare-tray" id="compare-tray">
+  <div class="compare-tray-label"><span id="selection-count">0</span> Selected</div>
+  <div class="compare-candidates" id="compare-candidates"></div>
+  <button class="compare-btn" onclick="openCompare()" style="background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));">Compare</button>
+  <button class="compare-btn" onclick="exportShortlistCSV()" style="background: linear-gradient(135deg, var(--accent-green), var(--accent-teal));">Export CSV</button>
+  <button class="compare-btn" onclick="clearSelection()" style="background: rgba(244,63,94,0.15); color: var(--accent-rose); border: 1px solid rgba(244,63,94,0.25);">Clear</button>
+</div>
+
+<!-- Compare Modal -->
+<div class="modal-overlay" id="compare-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Candidate Comparison</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="compare-btn" onclick="exportComparison()" style="background:linear-gradient(135deg, var(--accent-green), var(--accent-teal));font-size:11px;padding:8px 16px;">Export / Print</button>
+        <button class="modal-close" onclick="closeCompare()">&times;</button>
+      </div>
+    </div>
+    <div class="compare-grid" id="compare-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA GENERATION
+// ═══════════════════════════════════════════
+
+const FIRST_NAMES = ['James','Aiko','Priya','Wei','Sarah','Raj','Chen','Maria','Alex','Yuki','Kumar','Mei','David','Siti','Mohammed','Kenji','Ananya','Liam','Noor','Hiroshi','Fatima','Arjun','Sakura','Omar','Jessica','Ravi','Ling','Carlos','Amara','Takeshi','Devi','Ethan','Zara','Vikram','Hana','Hassan','Suki','Marcus','Leila','Jin','Kayla','Aditya','Mia','Rahul','Yuna','Diego','Aliya','Tao','Emma','Ryu','Neha','Lucas','Farida','Akira','Shreya','Nathan','Rina','Kiran','Maya','Shen','Aaron','Nur','Deepak','Sofia','Haruki','Lakshmi','Tom','Amina','Ryota','Pooja','Sean','Zainab','Sunil','Chloe','Kento','Divya','Ryan','Halima','Jiro','Isha','Mark','Aisha','Yuto','Meera','Josh','Hiba','Toshi','Kavya','Ben','Nadia','Sota','Priti','Sam','Sana','Ren','Sneha','Dan','Yasmin','Koji','Tanvi'];
+const LAST_NAMES = ['Tanaka','Sharma','Wong','Ahmed','Nakamura','Patel','Chen','Kim','Singh','Yamamoto','Gupta','Lee','Hassan','Sato','Reddy','Wang','Ali','Suzuki','Kumar','Park','Rahman','Watanabe','Nair','Liu','Malik','Ito','Rao','Zhang','Khan','Takahashi','Menon','Huang','Ibrahim','Kobayashi','Joshi','Xu','Yusuf','Kato','Agarwal','Lin','Omar','Saito','Iyer','Zhou','Hussain','Matsuda','Verma','Cheng','Osman','Hayashi'];
+const MBTI_TYPES = ['ISTJ','INTJ','ESTJ','ENTJ','ISTP','INTP','ESTP','ENTP','ISFJ','INFJ','ESFJ','ENFJ','ISFP','INFP','ESFP','ENFP'];
+
+// Ideal profile for LSS Black Belt
+const IDEAL_RIASEC = { R: 2.5, I: 5.0, A: 2.0, S: 3.5, E: 4.5, C: 4.8 };
+const IDEAL_MBTI = 'INTJ'; // or ISTJ/ENTJ
+
+const COMPETENCIES = ['DMAIC','VSM','CM','LD','DDM','IWA','TC','CCIM','FUTURE'];
+const COMP_WEIGHTS = { DMAIC: 0.18, VSM: 0.18, CM: 0.15, LD: 0.15, DDM: 0.10, IWA: 0.10, TC: 0.05, CCIM: 0.05, FUTURE: 0.04 };
+const COMP_LABELS = { DMAIC:'DMAIC', VSM:'Value Stream', CM:'Change Mgmt', LD:'Leadership', DDM:'Data-Driven', IWA:'Influence', TC:'Training', CCIM:'Cross-Cultural', FUTURE:'Future Skills' };
+
+// Expected benchmarks per competency (Strong Fit threshold = 75%)
+const COMP_BENCHMARKS = { DMAIC: 75, VSM: 75, CM: 70, LD: 70, DDM: 72, IWA: 68, TC: 65, CCIM: 65, FUTURE: 60 };
+
+// DHL Leadership Framework: Head / Heart / Guts
+const LEADERSHIP_DIMS = {
+  Head: { label: 'Head', color: '#3b82f6', subAttrs: ['Agile Thinking', 'Tech Orientation', 'Strategic Mindset'] },
+  Heart: { label: 'Heart', color: '#f43f5e', subAttrs: ['Communication Leadership', 'Empathy', 'Team Development'] },
+  Guts: { label: 'Guts', color: '#f59e0b', subAttrs: ['Reskilling Mindset', 'Decisiveness', 'Resilience'] }
+};
+const HHG_COLORS = { Head: '#3b82f6', Heart: '#f43f5e', Guts: '#f59e0b' };
+
+// Employer list for APAC logistics
+const EMPLOYERS = ['DHL Supply Chain','Kuehne+Nagel','DB Schenker','Maersk','CMA CGM','Nippon Express','Kerry Logistics','Toll Group','CEVA Logistics','Agility','Yusen Logistics','Sinotrans','FedEx APAC','UPS Asia','SF Express','J&T Express','Ninja Van','Grab Logistics','Lalamove','GoGoX','Singpost','Australia Post','Japan Post','Korea Post','India Post','PT Pos Indonesia','Singapore Airlines Cargo','Cathay Cargo','ANA Cargo','Thai Airways Cargo','Samsung SDS','LG CNS','Tata Consultancy','Infosys BPM','Accenture APAC','McKinsey APAC','Boston Consulting','Deloitte APAC','PwC Advisory','EY-Parthenon'];
+
+const RIASEC_COLORS = { R:'#f43f5e', I:'#3b82f6', A:'#a855f7', S:'#10b981', E:'#f59e0b', C:'#06b6d4' };
+const TIER_COLORS = { strong:'#10b981', moderate:'#f59e0b', development:'#f43f5e' };
+const MBTI_COLORS = {
+  'ISTJ':'#3b82f6','INTJ':'#6366f1','ESTJ':'#06b6d4','ENTJ':'#0ea5e9',
+  'ISTP':'#8b5cf6','INTP':'#a855f7','ESTP':'#d946ef','ENTP':'#ec4899',
+  'ISFJ':'#10b981','INFJ':'#14b8a6','ESFJ':'#22d3ee','ENFJ':'#34d399',
+  'ISFP':'#f59e0b','INFP':'#f97316','ESFP':'#ef4444','ENFP':'#f43f5e'
+};
+
+function rand(min, max) { return Math.random() * (max - min) + min; }
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+function gaussRand(mean, std) {
+  let u = 0, v = 0;
+  while (u === 0) u = Math.random();
+  while (v === 0) v = Math.random();
+  return mean + std * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+function generateCandidate(id) {
+  const firstName = FIRST_NAMES[Math.floor(Math.random() * FIRST_NAMES.length)];
+  const lastName = LAST_NAMES[Math.floor(Math.random() * LAST_NAMES.length)];
+
+  // Interest Profile scores (1-6 scale)
+  const riasec = {};
+  'RIASEC'.split('').forEach(t => {
+    riasec[t] = clamp(gaussRand(3.5, 1.2), 1, 6);
+  });
+
+  // Preference Profile
+  const mbti = MBTI_TYPES[Math.floor(Math.random() * MBTI_TYPES.length)];
+
+  // Competency scores (0-100)
+  const competencies = {};
+  const baseSkill = gaussRand(62, 18);
+  COMPETENCIES.forEach(c => {
+    competencies[c] = clamp(baseSkill + gaussRand(0, 12), 5, 100);
+  });
+
+  // Tier scores
+  const domain = clamp(gaussRand(65, 18), 5, 100);
+  const application = clamp(gaussRand(60, 16), 5, 100);
+  const decision = clamp(gaussRand(55, 18), 5, 100);
+
+  // Case study score
+  const casestudy = clamp(gaussRand(62, 20), 5, 100);
+
+  // Experience & background data
+  const yearsExperience = clamp(Math.round(gaussRand(8, 4)), 1, 25);
+  const projectsLed = clamp(Math.round(gaussRand(6, 4)), 0, 30);
+  const certifications = clamp(Math.round(gaussRand(3, 1.5)), 0, 8);
+  const countriesWorked = clamp(Math.round(gaussRand(2.5, 1.5)), 1, 10);
+  const directReports = clamp(Math.round(gaussRand(5, 4)), 0, 25);
+
+  // Overall skills fit (weighted)
+  let overallSkills = 0;
+  COMPETENCIES.forEach(c => { overallSkills += competencies[c] * COMP_WEIGHTS[c]; });
+
+  // Interest Profile fit: inverse distance from ideal (normalized to 0-100)
+  let riasecDist = 0;
+  'RIASEC'.split('').forEach(t => {
+    riasecDist += Math.pow(riasec[t] - IDEAL_RIASEC[t], 2);
+  });
+  const riasecFit = clamp(100 - (Math.sqrt(riasecDist) / 8) * 100, 5, 100);
+
+  // Preference Profile fit
+  let mbtiFit = 0;
+  for (let i = 0; i < 4; i++) {
+    if (mbti[i] === IDEAL_MBTI[i]) mbtiFit += 25;
+  }
+  mbtiFit = clamp(mbtiFit + gaussRand(10, 15), 5, 100);
+
+  const overallPsychometric = riasecFit * 0.6 + mbtiFit * 0.4;
+
+  // Dominant Interest type
+  const dominantRiasec = Object.entries(riasec).sort((a,b) => b[1]-a[1])[0][0];
+  const riasecCode = Object.entries(riasec).sort((a,b) => b[1]-a[1]).slice(0,3).map(e=>e[0]).join('');
+
+  // MBTI dimension scores (0-100 normalized)
+  const mbtiScores = {
+    E: mbti[0] === 'E' ? clamp(gaussRand(72, 12), 30, 100) : clamp(gaussRand(35, 12), 5, 70),
+    I_dim: mbti[0] === 'I' ? clamp(gaussRand(72, 12), 30, 100) : clamp(gaussRand(35, 12), 5, 70),
+    S_dim: mbti[1] === 'S' ? clamp(gaussRand(72, 12), 30, 100) : clamp(gaussRand(35, 12), 5, 70),
+    N: mbti[1] === 'N' ? clamp(gaussRand(72, 12), 30, 100) : clamp(gaussRand(35, 12), 5, 70),
+    T: mbti[2] === 'T' ? clamp(gaussRand(72, 12), 30, 100) : clamp(gaussRand(35, 12), 5, 70),
+    F: mbti[2] === 'F' ? clamp(gaussRand(72, 12), 30, 100) : clamp(gaussRand(35, 12), 5, 70),
+    J: mbti[3] === 'J' ? clamp(gaussRand(72, 12), 30, 100) : clamp(gaussRand(35, 12), 5, 70),
+    P: mbti[3] === 'P' ? clamp(gaussRand(72, 12), 30, 100) : clamp(gaussRand(35, 12), 5, 70)
+  };
+
+  // Head/Heart/Guts derivation from RIASEC + MBTI
+  // Head: Investigative, Conventional, Thinking, iNtuition
+  const headSub = {
+    'Agile Thinking': clamp((riasec.I / 6 * 50) + (mbtiScores.N * 0.5) + gaussRand(0, 5), 5, 100),
+    'Tech Orientation': clamp((riasec.I / 6 * 40) + (riasec.C / 6 * 30) + (mbtiScores.T * 0.3) + gaussRand(0, 5), 5, 100),
+    'Strategic Mindset': clamp((riasec.C / 6 * 35) + (mbtiScores.N * 0.35) + (mbtiScores.T * 0.3) + gaussRand(0, 5), 5, 100)
+  };
+  const headScore = clamp((headSub['Agile Thinking'] + headSub['Tech Orientation'] + headSub['Strategic Mindset']) / 3, 5, 100);
+
+  // Heart: Social, Feeling, Extraversion
+  const heartSub = {
+    'Communication Leadership': clamp((riasec.S / 6 * 40) + (mbtiScores.E * 0.35) + (mbtiScores.F * 0.25) + gaussRand(0, 5), 5, 100),
+    'Empathy': clamp((riasec.S / 6 * 45) + (mbtiScores.F * 0.45) + gaussRand(0, 5), 5, 100),
+    'Team Development': clamp((riasec.S / 6 * 35) + (mbtiScores.E * 0.3) + (mbtiScores.F * 0.35) + gaussRand(0, 5), 5, 100)
+  };
+  const heartScore = clamp((heartSub['Communication Leadership'] + heartSub['Empathy'] + heartSub['Team Development']) / 3, 5, 100);
+
+  // Guts: Enterprising, Realistic, Judging
+  const gutsSub = {
+    'Reskilling Mindset': clamp((riasec.E / 6 * 35) + (riasec.R / 6 * 30) + (mbtiScores.J * 0.35) + gaussRand(0, 5), 5, 100),
+    'Decisiveness': clamp((riasec.E / 6 * 45) + (mbtiScores.J * 0.35) + (mbtiScores.T * 0.2) + gaussRand(0, 5), 5, 100),
+    'Resilience': clamp((riasec.R / 6 * 40) + (riasec.E / 6 * 30) + (mbtiScores.J * 0.3) + gaussRand(0, 5), 5, 100)
+  };
+  const gutsScore = clamp((gutsSub['Reskilling Mindset'] + gutsSub['Decisiveness'] + gutsSub['Resilience']) / 3, 5, 100);
+
+  const leadership = {
+    Head: { score: headScore, sub: headSub },
+    Heart: { score: heartScore, sub: heartSub },
+    Guts: { score: gutsScore, sub: gutsSub }
+  };
+  const dominantHHG = Object.entries(leadership).sort((a,b) => b[1].score - a[1].score)[0][0];
+
+  // Hard Skills / Soft Skills split
+  const HARD_SKILLS = ['DMAIC','VSM','DDM','FUTURE'];
+  const SOFT_SKILLS = ['CM','LD','IWA','TC','CCIM'];
+  const hardSkillsScore = clamp(HARD_SKILLS.reduce((sum, c2) => sum + competencies[c2], 0) / HARD_SKILLS.length, 5, 100);
+  const softSkillsScore = clamp(SOFT_SKILLS.reduce((sum, c2) => sum + competencies[c2], 0) / SOFT_SKILLS.length, 5, 100);
+
+  // Employer
+  const employer = EMPLOYERS[Math.floor(Math.random() * EMPLOYERS.length)];
+
+  // Tier
+  const compositeScore = overallSkills * 0.4 + overallPsychometric * 0.35 + casestudy * 0.25;
+  let tier = 'development';
+  if (compositeScore >= 72) tier = 'strong';
+  else if (compositeScore >= 55) tier = 'moderate';
+
+  return {
+    id: `DHL-${String(id).padStart(4,'0')}`,
+    name: `${firstName} ${lastName}`,
+    firstName, lastName,
+    riasec, riasecCode, dominantRiasec,
+    mbti, mbtiFit, mbtiScores,
+    competencies, overallSkills,
+    hardSkillsScore, softSkillsScore,
+    domain, application, decision,
+    casestudy,
+    riasecFit, overallPsychometric,
+    compositeScore, tier,
+    leadership, dominantHHG,
+    employer,
+    yearsExperience, projectsLed, certifications, countriesWorked, directReports,
+    shortlisted: false,
+    notes: ''
+  };
+}
+
+// Generate 250 candidates
+const candidates = [];
+for (let i = 1; i <= 250; i++) {
+  candidates.push(generateCandidate(i));
+}
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+
+let state = {
+  colorLens: 'tier',
+  yAxis: 'overall_skills',
+  xAxis: 'overall_psychometric',
+  dotSize: 'experience',
+  searchText: '',
+  tierFilter: 'all',
+  riasecFilter: new Set(['R','I','A','S','E','C']),
+  employerFilter: 'all',
+  minSkills: 0,
+  minPsych: 0,
+  selectedCandidate: null,
+  viewMode: 'scatter' // 'scatter' or 'list'
+};
+
+// ═══════════════════════════════════════════
+// SUMMARY COUNTS
+// ═══════════════════════════════════════════
+
+function updateSummary() {
+  const shortlisted = candidates.filter(c => c.shortlisted).length;
+  document.getElementById('total-count').textContent = candidates.length;
+  document.getElementById('strong-count').textContent = candidates.filter(c => c.tier === 'strong').length;
+  document.getElementById('moderate-count').textContent = candidates.filter(c => c.tier === 'moderate').length;
+  document.getElementById('development-count').textContent = candidates.filter(c => c.tier === 'development').length;
+  document.getElementById('shortlist-count').textContent = shortlisted;
+  updateCompareTray();
+}
+
+// ═══════════════════════════════════════════
+// FILTERING
+// ═══════════════════════════════════════════
+
+function getFilteredCandidates() {
+  return candidates.filter(c => {
+    if (state.tierFilter === 'shortlist' && !c.shortlisted) return false;
+    if (state.tierFilter !== 'all' && state.tierFilter !== 'shortlist' && c.tier !== state.tierFilter) return false;
+    if (!state.riasecFilter.has(c.dominantRiasec)) return false;
+    if (state.employerFilter !== 'all' && c.employer !== state.employerFilter) return false;
+    if (state.searchText && !c.name.toLowerCase().includes(state.searchText.toLowerCase()) && !c.id.toLowerCase().includes(state.searchText.toLowerCase())) return false;
+
+    const yVal = getYValue(c);
+    const xVal = getXValue(c);
+    if (yVal < state.minSkills || xVal < state.minPsych) return false;
+
+    return true;
+  });
+}
+
+function getYValue(c) {
+  const axis = state.yAxis;
+  if (axis === 'overall_skills') return c.overallSkills;
+  if (axis === 'hard_skills') return c.hardSkillsScore;
+  if (axis === 'soft_skills') return c.softSkillsScore;
+  if (axis === 'domain') return c.domain;
+  if (axis === 'application') return c.application;
+  if (axis === 'decision') return c.decision;
+  if (COMPETENCIES.includes(axis)) return c.competencies[axis];
+  return c.overallSkills;
+}
+
+function getXValue(c) {
+  const axis = state.xAxis;
+  if (axis === 'overall_psychometric') return c.overallPsychometric;
+  if (axis === 'riasec_fit') return c.riasecFit;
+  if (axis === 'mbti_fit') return c.mbtiFit;
+  return c.overallPsychometric;
+}
+
+function getDotRadius(c) {
+  const mode = state.dotSize;
+  if (mode === 'uniform') return 5;
+  if (mode === 'casestudy') return 3 + (c.casestudy / 100) * 8;
+  if (mode === 'experience') return 3 + (c.yearsExperience / 25) * 10;
+  if (mode === 'projects') return 3 + (c.projectsLed / 30) * 10;
+  if (mode === 'certifications') return 3 + (c.certifications / 8) * 10;
+  if (mode === 'countries') return 3 + (c.countriesWorked / 10) * 10;
+  if (mode === 'reports') return 3 + (c.directReports / 25) * 10;
+  if (mode === 'overall') return 3 + (c.compositeScore / 100) * 8;
+  return 5;
+}
+
+function getDotColor(c) {
+  const lens = state.colorLens;
+  if (lens === 'tier') return TIER_COLORS[c.tier];
+  if (lens === 'riasec') return RIASEC_COLORS[c.dominantRiasec];
+  if (lens === 'mbti') return MBTI_COLORS[c.mbti] || '#64748b';
+  if (lens === 'casestudy') {
+    if (c.casestudy >= 75) return '#10b981';
+    if (c.casestudy >= 55) return '#f59e0b';
+    return '#f43f5e';
+  }
+  if (lens === 'leadership') return HHG_COLORS[c.dominantHHG];
+  return '#3b82f6';
+}
+
+// ═══════════════════════════════════════════
+// CHART
+// ═══════════════════════════════════════════
+
+let scatterChart;
+
+// Plugin to draw selection rings around shortlisted candidates
+const selectionRingPlugin = {
+  id: 'selectionRings',
+  afterDatasetsDraw(chart) {
+    const { ctx } = chart;
+    const dataset = chart.data.datasets[0];
+    if (!dataset) return;
+
+    dataset.data.forEach((point, i) => {
+      if (point.candidate && point.candidate.shortlisted) {
+        const meta = chart.getDatasetMeta(0);
+        const element = meta.data[i];
+        if (!element) return;
+
+        const { x, y } = element;
+        const r = element.options.radius || point.r || 5;
+
+        ctx.save();
+        // Outer glow
+        ctx.beginPath();
+        ctx.arc(x, y, r + 6, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // Inner ring
+        ctx.beginPath();
+        ctx.arc(x, y, r + 3, 0, Math.PI * 2);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([4, 3]);
+        ctx.stroke();
+        ctx.restore();
+      }
+    });
+  }
+};
+
+function toggleSelect(c) {
+  c.shortlisted = !c.shortlisted;
+  updateSummary();
+  updateChart();
+  // Refresh detail panel if this candidate is currently shown
+  if (state.selectedCandidate && state.selectedCandidate.id === c.id) {
+    showDetail(c);
+  }
+}
+
+function clearSelection() {
+  candidates.forEach(c => c.shortlisted = false);
+  updateSummary();
+  updateChart();
+}
+
+function selectAllVisible() {
+  getFilteredCandidates().forEach(c => c.shortlisted = true);
+  updateSummary();
+  updateChart();
+}
+
+function createChart() {
+  const ctx = document.getElementById('scatterChart').getContext('2d');
+
+  // Quadrant background plugin
+  const quadrantPlugin = {
+    id: 'quadrants',
+    beforeDraw(chart) {
+      const { ctx, chartArea: {left, top, right, bottom}, scales: {x, y} } = chart;
+      const midX = x.getPixelForValue(60);
+      const midY = y.getPixelForValue(60);
+
+      ctx.save();
+      // Top-right (strong)
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.04)';
+      ctx.fillRect(midX, top, right - midX, midY - top);
+      // Top-left
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.03)';
+      ctx.fillRect(left, top, midX - left, midY - top);
+      // Bottom-right
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.03)';
+      ctx.fillRect(midX, midY, right - midX, bottom - midY);
+      // Bottom-left
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.03)';
+      ctx.fillRect(left, midY, midX - left, bottom - midY);
+
+      // Divider lines
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(midX, top);
+      ctx.lineTo(midX, bottom);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(left, midY);
+      ctx.lineTo(right, midY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+  };
+
+  const filtered = getFilteredCandidates();
+  const data = filtered.map(c => ({
+    x: getXValue(c),
+    y: getYValue(c),
+    r: getDotRadius(c),
+    candidate: c
+  }));
+
+  scatterChart = new Chart(ctx, {
+    type: 'bubble',
+    data: {
+      datasets: [{
+        data: data,
+        backgroundColor: data.map(d => {
+          const color = getDotColor(d.candidate);
+          return color + '99';
+        }),
+        borderColor: data.map(d => getDotColor(d.candidate)),
+        borderWidth: 1.5,
+        hoverBorderWidth: 3,
+        hoverBorderColor: '#ffffff',
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 400 },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: 'rgba(15, 23, 42, 0.95)',
+          borderColor: 'rgba(59, 130, 246, 0.3)',
+          borderWidth: 1,
+          titleFont: { family: 'Inter', size: 13, weight: '600' },
+          bodyFont: { family: 'Inter', size: 11 },
+          padding: 12,
+          cornerRadius: 8,
+          callbacks: {
+            title: (items) => items[0]?.raw?.candidate?.name || '',
+            label: (item) => {
+              const c = item.raw.candidate;
+              return [
+                `Skills: ${Math.round(getYValue(c))}%  |  Psychometric: ${Math.round(getXValue(c))}%`,
+                `Preference: ${c.mbti}  |  Interest: ${c.riasecCode}`,
+                `Experience: ${c.yearsExperience}y  |  Projects: ${c.projectsLed}  |  Certs: ${c.certifications}`,
+                `Case Study: ${Math.round(c.casestudy)}%  |  Tier: ${c.tier}`,
+                c.shortlisted ? '★ Shortlisted' : 'Shift+click to shortlist'
+              ];
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          min: 0,
+          max: 100,
+          title: {
+            display: true,
+            text: getXAxisLabel(),
+            color: '#94a3b8',
+            font: { family: 'Inter', size: 12, weight: '500' }
+          },
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          ticks: { color: '#64748b', font: { family: 'Inter', size: 10 }, callback: v => v + '%' }
+        },
+        y: {
+          min: 0,
+          max: 100,
+          title: {
+            display: true,
+            text: getYAxisLabel(),
+            color: '#94a3b8',
+            font: { family: 'Inter', size: 12, weight: '500' }
+          },
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          ticks: { color: '#64748b', font: { family: 'Inter', size: 10 }, callback: v => v + '%' }
+        }
+      },
+      onClick: (evt, elements) => {
+        if (elements.length > 0) {
+          const idx = elements[0].index;
+          const c = scatterChart.data.datasets[0].data[idx].candidate;
+          if (evt.native.shiftKey || evt.native.metaKey || evt.native.ctrlKey) {
+            toggleSelect(c);
+          } else {
+            showDetail(c);
+          }
+        }
+      }
+    },
+    plugins: [quadrantPlugin, selectionRingPlugin]
+  });
+
+  updateLegend();
+}
+
+function getXAxisLabel() {
+  const v = state.xAxis;
+  if (v === 'overall_psychometric') return 'Overall Psychometric / Career Fit (%)';
+  if (v === 'riasec_fit') return 'Interest Profile Fit (%)';
+  if (v === 'mbti_fit') return 'Preference Profile Fit (%)';
+  return 'Psychometric Fit (%)';
+}
+
+function getYAxisLabel() {
+  const v = state.yAxis;
+  if (v === 'overall_skills') return 'Overall Skills Fit (%)';
+  if (v === 'hard_skills') return 'Hard Skills Fit (%)';
+  if (v === 'soft_skills') return 'Soft Skills Fit (%)';
+  if (v === 'domain') return 'Domain Knowledge Score (%)';
+  if (v === 'application') return 'Application Score (%)';
+  if (v === 'decision') return 'Decision Making Score (%)';
+  if (COMPETENCIES.includes(v)) return COMP_LABELS[v] + ' Score (%)';
+  return 'Skills Fit (%)';
+}
+
+function updateChart() {
+  state.yAxis = document.getElementById('y-axis').value;
+  state.xAxis = document.getElementById('x-axis').value;
+  state.dotSize = document.getElementById('dot-size').value;
+
+  const filtered = getFilteredCandidates();
+  const data = filtered.map(c => ({
+    x: getXValue(c),
+    y: getYValue(c),
+    r: getDotRadius(c),
+    candidate: c
+  }));
+
+  scatterChart.data.datasets[0].data = data;
+  scatterChart.data.datasets[0].backgroundColor = data.map(d => getDotColor(d.candidate) + '99');
+  scatterChart.data.datasets[0].borderColor = data.map(d => getDotColor(d.candidate));
+  scatterChart.options.scales.x.title.text = getXAxisLabel();
+  scatterChart.options.scales.y.title.text = getYAxisLabel();
+
+  const xSelect = document.getElementById('x-axis');
+  const ySelect = document.getElementById('y-axis');
+  document.getElementById('chart-title').textContent =
+    xSelect.options[xSelect.selectedIndex].text + ' vs ' + ySelect.options[ySelect.selectedIndex].text;
+
+  scatterChart.update();
+  updateLegend();
+}
+
+function updateLegend() {
+  const container = document.getElementById('chart-legend');
+  container.innerHTML = '';
+  let items = [];
+
+  if (state.colorLens === 'tier') {
+    items = [
+      { label: 'Strong Fit', color: TIER_COLORS.strong },
+      { label: 'Moderate', color: TIER_COLORS.moderate },
+      { label: 'Development', color: TIER_COLORS.development }
+    ];
+  } else if (state.colorLens === 'riasec') {
+    items = 'RIASEC'.split('').map(t => ({
+      label: t,
+      color: RIASEC_COLORS[t]
+    }));
+  } else if (state.colorLens === 'mbti') {
+    items = [
+      { label: 'NT (Analyst)', color: '#6366f1' },
+      { label: 'NF (Diplomat)', color: '#ec4899' },
+      { label: 'SJ (Sentinel)', color: '#06b6d4' },
+      { label: 'SP (Explorer)', color: '#f59e0b' }
+    ];  // Preference Profile groupings
+  } else if (state.colorLens === 'casestudy') {
+    items = [
+      { label: 'High (75%+)', color: '#10b981' },
+      { label: 'Medium', color: '#f59e0b' },
+      { label: 'Low (<55%)', color: '#f43f5e' }
+    ];
+  } else if (state.colorLens === 'leadership') {
+    items = [
+      { label: 'Head', color: HHG_COLORS.Head },
+      { label: 'Heart', color: HHG_COLORS.Heart },
+      { label: 'Guts', color: HHG_COLORS.Guts }
+    ];
+  }
+
+  items.forEach(item => {
+    const el = document.createElement('div');
+    el.className = 'legend-item';
+    el.innerHTML = `<div class="legend-dot" style="background:${item.color}"></div>${item.label}`;
+    container.appendChild(el);
+  });
+}
+
+// ═══════════════════════════════════════════
+// CONTROLS
+// ═══════════════════════════════════════════
+
+function setColorLens(lens, btn) {
+  state.colorLens = lens;
+  document.querySelectorAll('.lens-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateChart();
+}
+
+function filterByTier(tier, card) {
+  state.tierFilter = tier;
+  document.querySelectorAll('.summary-card').forEach(c => c.classList.remove('active'));
+  card.classList.add('active');
+  updateChart();
+  if (state.viewMode === 'list') renderListView();
+}
+
+function toggleRiasec(type, chip) {
+  if (state.riasecFilter.has(type)) {
+    if (state.riasecFilter.size > 1) {
+      state.riasecFilter.delete(type);
+      chip.classList.remove('active');
+    }
+  } else {
+    state.riasecFilter.add(type);
+    chip.classList.add('active');
+  }
+  updateChart();
+  if (state.viewMode === 'list') renderListView();
+}
+
+function applyFilters() {
+  state.searchText = document.getElementById('search').value;
+  state.minSkills = parseInt(document.getElementById('min-skills').value);
+  state.minPsych = parseInt(document.getElementById('min-psych').value);
+  state.employerFilter = document.getElementById('employer-filter').value;
+  updateChart();
+  if (state.viewMode === 'list') renderListView();
+}
+
+// ═══════════════════════════════════════════
+// AI-GENERATED CONTENT (Simulated)
+// ═══════════════════════════════════════════
+
+const INTERVIEW_QUESTIONS = {
+  DMAIC: [
+    "Walk me through how you would structure a DMAIC project for reducing delivery delays in a regional hub. What would your Measure phase look like?",
+    "Describe a complex Define phase where stakeholders disagreed on the problem statement. How did you align them?",
+    "Tell me about a time a DMAIC project's Control phase failed. What happened and what did you learn?"
+  ],
+  VSM: [
+    "How would you approach mapping the value stream for a cross-border logistics process with multiple handoff points?",
+    "Describe a situation where value stream mapping revealed a surprising bottleneck. What actions did you take?",
+    "How do you distinguish between value-adding and necessary non-value-adding activities in a complex supply chain?"
+  ],
+  CM: [
+    "Describe a transformation initiative where resistance from middle management threatened the project. How did you navigate it?",
+    "How do you build a coalition for change when the organization has experienced recent change fatigue?",
+    "Tell me about a time you had to adjust your change management approach mid-project. What triggered the pivot?"
+  ],
+  LD: [
+    "How do you develop leadership capabilities in team members who are technically strong but reluctant to lead?",
+    "Describe a situation where you had to lead a team through ambiguity with no clear direction from above.",
+    "Tell me about building a high-performing team from scratch across multiple locations."
+  ],
+  DDM: [
+    "Walk me through how you would set up a data-driven decision framework for a warehouse optimization project.",
+    "Describe a time when the data pointed to a counterintuitive conclusion. How did you handle stakeholder skepticism?",
+    "How do you balance data-driven insights with operational intuition when they conflict?"
+  ],
+  IWA: [
+    "Describe a time you had to influence a decision without direct authority over the stakeholders involved.",
+    "How do you build credibility and influence with senior leaders who are initially resistant to Lean Six Sigma?",
+    "Tell me about navigating a situation where you needed buy-in from competing departments."
+  ],
+  TC: [
+    "How do you design training programs that stick for Green Belt candidates with varying experience levels?",
+    "Describe your approach to coaching a team member who struggled to apply statistical tools in practice.",
+    "How do you measure the effectiveness of your coaching beyond just project completion?"
+  ],
+  CCIM: [
+    "How do you adapt your communication style when working with teams from different cultural backgrounds across APAC?",
+    "Describe leading a project across three or more countries with different work cultures. What challenges arose?",
+    "Tell me about a miscommunication caused by cultural differences and how you resolved it."
+  ],
+  FUTURE: [
+    "How do you stay current with emerging technologies like AI/ML that could impact continuous improvement?",
+    "Describe how you've integrated digital tools or automation into a traditional Lean Six Sigma project.",
+    "What role do you see Industry 4.0 technologies playing in the future of operational excellence?"
+  ],
+  'Communication Leadership': [
+    "How do you ensure your message lands effectively when presenting to C-suite vs. frontline operators?",
+    "Describe a time you had to deliver difficult news about project outcomes to senior stakeholders."
+  ],
+  'Empathy': [
+    "Tell me about a time you recognized an unspoken concern in your team that was affecting performance.",
+    "How do you balance empathy with the need to drive results under tight deadlines?"
+  ],
+  'Agile Thinking': [
+    "Describe a situation where you had to rapidly pivot your approach due to unexpected constraints.",
+    "How do you foster agile thinking in teams accustomed to rigid process-driven work?"
+  ],
+  'Decisiveness': [
+    "Tell me about a high-stakes decision you made with incomplete information. What was the outcome?",
+    "How do you balance the need for thorough analysis with the pressure to decide quickly?"
+  ],
+  'Resilience': [
+    "Describe how you recovered from a significant project failure. What kept you motivated?",
+    "Tell me about sustaining team morale during a prolonged difficult period."
+  ]
+};
+
+function generateAISummary(c) {
+  const HARD_SKILLS = ['DMAIC','VSM','DDM','FUTURE'];
+  const SOFT_SKILLS = ['CM','LD','IWA','TC','CCIM'];
+
+  // Find top strengths (above benchmark) and gaps (below benchmark)
+  const diffs = COMPETENCIES.map(comp => ({
+    comp, label: COMP_LABELS[comp],
+    val: c.competencies[comp],
+    bench: COMP_BENCHMARKS[comp],
+    diff: Math.round(c.competencies[comp] - COMP_BENCHMARKS[comp])
+  }));
+  const strengths = diffs.filter(d => d.diff > 0).sort((a,b) => b.diff - a.diff);
+  const gaps = diffs.filter(d => d.diff < 0).sort((a,b) => a.diff - b.diff);
+
+  // Leadership dimension analysis
+  const hhgSorted = Object.entries(c.leadership).sort((a,b) => b[1].score - a[1].score);
+  const topDim = hhgSorted[0];
+  const weakDim = hhgSorted[hhgSorted.length - 1];
+
+  // Find weakest sub-attribute in weak dimension
+  const weakSubs = Object.entries(weakDim[1].sub).sort((a,b) => a[1] - b[1]);
+  const weakestSub = weakSubs[0];
+
+  // Build profile type description
+  const profileTypes = [];
+  if (c.hardSkillsScore > c.softSkillsScore + 8) profileTypes.push('analytical');
+  else if (c.softSkillsScore > c.hardSkillsScore + 8) profileTypes.push('people-oriented');
+  else profileTypes.push('balanced');
+
+  if (c.yearsExperience >= 10) profileTypes.push('seasoned');
+  else if (c.yearsExperience <= 4) profileTypes.push('emerging');
+
+  let summary = '';
+
+  // Sentence 1: Overall profile
+  if (strengths.length >= 2) {
+    summary += `${profileTypes.join(', ').replace(/^./, s => s.toUpperCase())} profile with above-benchmark ${strengths[0].label} (${Math.round(strengths[0].val)}%) and ${strengths[1].label} (${Math.round(strengths[1].val)}%). `;
+  } else if (strengths.length === 1) {
+    summary += `${profileTypes.join(', ').replace(/^./, s => s.toUpperCase())} profile with a standout strength in ${strengths[0].label} (${Math.round(strengths[0].val)}%, +${strengths[0].diff} above benchmark). `;
+  } else {
+    summary += `${profileTypes.join(', ').replace(/^./, s => s.toUpperCase())} profile performing near or below benchmark across competencies. `;
+  }
+
+  // Sentence 2: Leadership dimensions
+  summary += `Leadership dimensions show high ${topDim[0]} (${Math.round(topDim[1].score)}%)`;
+  if (weakDim[1].score < 50) {
+    summary += ` but a notable gap in ${weakDim[0]} \u2014 ${weakestSub[0]} is at ${Math.round(weakestSub[1])}%, suggesting limited experience in this area. `;
+  } else {
+    summary += ` with ${weakDim[0]} at ${Math.round(weakDim[1].score)}%. `;
+  }
+
+  // Sentence 3: Key gap or recommendation
+  if (gaps.length >= 1) {
+    summary += `Priority development area: ${gaps[0].label} (${gaps[0].diff} vs benchmark)`;
+    if (gaps.length >= 2) summary += ` and ${gaps[1].label} (${gaps[1].diff})`;
+    summary += '.';
+  } else {
+    summary += `Strong all-around candidate with no significant competency gaps.`;
+  }
+
+  return summary;
+}
+
+function generateCondensedSummary(c) {
+  const diffs = COMPETENCIES.map(comp => ({
+    comp, label: COMP_LABELS[comp],
+    diff: Math.round(c.competencies[comp] - COMP_BENCHMARKS[comp])
+  }));
+  const topStrength = diffs.sort((a,b) => b.diff - a.diff)[0];
+  const topGap = diffs.sort((a,b) => a.diff - b.diff)[0];
+  if (topGap.diff < 0) {
+    return `Strongest in ${topStrength.label} (+${topStrength.diff}); key gap in ${topGap.label} (${topGap.diff}).`;
+  }
+  return `Above benchmark across all competencies; strongest in ${topStrength.label} (+${topStrength.diff}).`;
+}
+
+function generateInterviewQuestions(c) {
+  // Find top 3 weakest areas (competencies + leadership sub-attrs)
+  const weakAreas = [];
+
+  // Competency gaps
+  COMPETENCIES.forEach(comp => {
+    const diff = Math.round(c.competencies[comp] - COMP_BENCHMARKS[comp]);
+    if (diff < 0) weakAreas.push({ key: comp, label: COMP_LABELS[comp], diff, type: 'competency' });
+  });
+
+  // Leadership sub-attribute weaknesses (below 45)
+  Object.entries(c.leadership).forEach(([dim, data]) => {
+    Object.entries(data.sub).forEach(([attr, val]) => {
+      if (val < 45) weakAreas.push({ key: attr, label: attr, diff: Math.round(val - 60), type: 'leadership' });
+    });
+  });
+
+  weakAreas.sort((a,b) => a.diff - b.diff);
+
+  const questions = [];
+  const usedKeys = new Set();
+  for (const area of weakAreas) {
+    if (questions.length >= 3) break;
+    const qBank = INTERVIEW_QUESTIONS[area.key];
+    if (qBank && !usedKeys.has(area.key)) {
+      const q = qBank[Math.floor(Math.random() * qBank.length)];
+      questions.push({ question: q, gap: `${area.label} (${area.diff})`, key: area.key });
+      usedKeys.add(area.key);
+    }
+  }
+
+  // Fill remaining slots from random competency questions
+  if (questions.length < 3) {
+    for (const comp of COMPETENCIES) {
+      if (questions.length >= 3) break;
+      if (usedKeys.has(comp)) continue;
+      const qBank = INTERVIEW_QUESTIONS[comp];
+      if (qBank) {
+        questions.push({ question: qBank[0], gap: `${COMP_LABELS[comp]} (general)`, key: comp });
+        usedKeys.add(comp);
+      }
+    }
+  }
+
+  return questions;
+}
+
+// ═══════════════════════════════════════════
+// DETAIL PANEL
+// ═══════════════════════════════════════════
+
+let radarChart;
+
+function showDetail(c) {
+  state.selectedCandidate = c;
+  document.getElementById('detail-empty').style.display = 'none';
+  document.getElementById('detail-content').classList.add('visible');
+
+  // Avatar
+  const avatar = document.getElementById('detail-avatar');
+  const hue = c.name.split('').reduce((a, ch) => a + ch.charCodeAt(0), 0) % 360;
+  avatar.style.background = `hsl(${hue}, 60%, 25%)`;
+  avatar.style.color = `hsl(${hue}, 80%, 70%)`;
+  avatar.textContent = c.firstName[0] + c.lastName[0];
+
+  // Name & ID & Employer
+  document.getElementById('detail-name').textContent = c.name;
+  document.getElementById('detail-id').innerHTML = `${c.id} <span style="color:var(--text-muted);margin-left:8px;">${c.employer}</span>`;
+
+  // Badges
+  const badgesEl = document.getElementById('detail-badges');
+  badgesEl.innerHTML = `
+    <span class="badge-tier ${c.tier}">${c.tier === 'strong' ? 'Strong Fit' : c.tier === 'moderate' ? 'Moderate Fit' : 'Development Needed'}</span>
+    <span class="badge badge-mbti">Pref: ${c.mbti}</span>
+    <span class="badge badge-riasec">Int: ${c.riasecCode}</span>
+  `;
+
+  // Composites
+  const compEl = document.getElementById('detail-composites');
+  compEl.innerHTML = `
+    <div class="composite-item">
+      <div class="composite-value" style="color: var(--accent-blue)">${Math.round(c.overallSkills)}%</div>
+      <div class="composite-label">Skills Fit</div>
+    </div>
+    <div class="composite-item">
+      <div class="composite-value" style="color: var(--accent-cyan)">${Math.round(c.overallPsychometric)}%</div>
+      <div class="composite-label">Career Fit</div>
+    </div>
+    <div class="composite-item">
+      <div class="composite-value" style="color: var(--accent-purple)">${Math.round(c.casestudy)}%</div>
+      <div class="composite-label">Case Study</div>
+    </div>
+  `;
+
+  // Head/Heart/Guts
+  const hhgEl = document.getElementById('detail-hhg');
+  hhgEl.innerHTML = '';
+  ['Head','Heart','Guts'].forEach(dim => {
+    const ld = c.leadership[dim];
+    const color = HHG_COLORS[dim];
+    const isDominant = c.dominantHHG === dim;
+    let html = `
+      <div style="margin-bottom:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-size:12px;font-weight:600;color:${color};">${dim}${isDominant ? ' ★' : ''}</span>
+          <span style="font-size:12px;font-weight:700;color:${color};">${Math.round(ld.score)}%</span>
+        </div>
+        <div class="score-bar-bg" style="height:8px;border-radius:4px;">
+          <div class="score-bar-fill" style="width:${ld.score}%;background:${color};border-radius:4px;"></div>
+        </div>
+        <div style="margin-top:6px;padding-left:8px;">`;
+    Object.entries(ld.sub).forEach(([attr, val]) => {
+      html += `
+          <div class="score-row" style="margin-bottom:4px;">
+            <span class="score-label" style="width:140px;font-size:10px;color:var(--text-muted);">${attr}</span>
+            <div class="score-bar-bg" style="height:4px;">
+              <div class="score-bar-fill" style="width:${val}%;background:${color};opacity:0.7;"></div>
+            </div>
+            <span class="score-value" style="font-size:10px;width:30px;color:var(--text-secondary);">${Math.round(val)}%</span>
+          </div>`;
+    });
+    html += `</div></div>`;
+    hhgEl.innerHTML += html;
+  });
+
+  // Background
+  const bgEl = document.getElementById('detail-background');
+  bgEl.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+      <div class="composite-item" style="padding:8px;">
+        <div class="composite-value" style="font-size:18px;color:var(--accent-cyan)">${c.yearsExperience}</div>
+        <div class="composite-label">Years Exp.</div>
+      </div>
+      <div class="composite-item" style="padding:8px;">
+        <div class="composite-value" style="font-size:18px;color:var(--accent-blue)">${c.projectsLed}</div>
+        <div class="composite-label">Projects Led</div>
+      </div>
+      <div class="composite-item" style="padding:8px;">
+        <div class="composite-value" style="font-size:18px;color:var(--accent-purple)">${c.certifications}</div>
+        <div class="composite-label">Certifications</div>
+      </div>
+      <div class="composite-item" style="padding:8px;">
+        <div class="composite-value" style="font-size:18px;color:var(--accent-green)">${c.countriesWorked}</div>
+        <div class="composite-label">Countries</div>
+      </div>
+    </div>
+  `;
+
+  // Radar chart
+  if (radarChart) radarChart.destroy();
+  const radarCtx = document.getElementById('radarChart').getContext('2d');
+  radarChart = new Chart(radarCtx, {
+    type: 'radar',
+    data: {
+      labels: COMPETENCIES.map(c2 => COMP_LABELS[c2]),
+      datasets: [
+        {
+          label: 'Benchmark',
+          data: COMPETENCIES.map(comp => COMP_BENCHMARKS[comp]),
+          backgroundColor: 'rgba(245, 158, 11, 0.08)',
+          borderColor: 'rgba(245, 158, 11, 0.5)',
+          borderWidth: 2,
+          borderDash: [6, 3],
+          pointBackgroundColor: 'rgba(245, 158, 11, 0.6)',
+          pointRadius: 2,
+          pointStyle: 'dash',
+          order: 1
+        },
+        {
+          label: 'Candidate',
+          data: COMPETENCIES.map(comp => c.competencies[comp]),
+          backgroundColor: 'rgba(59, 130, 246, 0.15)',
+          borderColor: 'rgba(59, 130, 246, 0.7)',
+          borderWidth: 2.5,
+          pointBackgroundColor: COMPETENCIES.map(comp =>
+            c.competencies[comp] >= COMP_BENCHMARKS[comp] ? '#10b981' : '#f43f5e'
+          ),
+          pointRadius: 4,
+          pointBorderColor: COMPETENCIES.map(comp =>
+            c.competencies[comp] >= COMP_BENCHMARKS[comp] ? '#10b981' : '#f43f5e'
+          ),
+          pointBorderWidth: 1,
+          order: 0
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: true,
+          position: 'bottom',
+          labels: {
+            color: '#94a3b8',
+            font: { family: 'Inter', size: 10 },
+            boxWidth: 12,
+            padding: 12,
+            usePointStyle: true
+          }
+        },
+        tooltip: {
+          backgroundColor: 'rgba(15, 23, 42, 0.95)',
+          titleFont: { family: 'Inter', size: 11 },
+          bodyFont: { family: 'Inter', size: 11 },
+          callbacks: {
+            afterLabel: (item) => {
+              if (item.datasetIndex === 1) {
+                const comp = COMPETENCIES[item.dataIndex];
+                const diff = Math.round(c.competencies[comp] - COMP_BENCHMARKS[comp]);
+                return diff >= 0 ? `+${diff} above benchmark` : `${diff} below benchmark`;
+              }
+              return '';
+            }
+          }
+        }
+      },
+      scales: {
+        r: {
+          min: 0,
+          max: 100,
+          ticks: { display: false, stepSize: 25 },
+          grid: { color: 'rgba(255,255,255,0.06)' },
+          angleLines: { color: 'rgba(255,255,255,0.06)' },
+          pointLabels: {
+            color: '#94a3b8',
+            font: { family: 'Inter', size: 9 }
+          }
+        }
+      }
+    }
+  });
+
+  // RIASEC bars
+  const riasecEl = document.getElementById('detail-riasec');
+  riasecEl.innerHTML = '';
+  const maxR = 6;
+  'RIASEC'.split('').forEach(t => {
+    const val = c.riasec[t];
+    const pct = (val / maxR) * 100;
+    const col = document.createElement('div');
+    col.className = 'riasec-bar-col';
+    col.innerHTML = `
+      <div class="riasec-bar-value">${val.toFixed(1)}</div>
+      <div class="riasec-bar" style="height:${pct}%; background:${RIASEC_COLORS[t]}"></div>
+      <div class="riasec-bar-label" style="color:${RIASEC_COLORS[t]}">${t}</div>
+    `;
+    riasecEl.appendChild(col);
+  });
+
+  // Skills breakdown with Hard/Soft grouping
+  const skillsEl = document.getElementById('detail-skills');
+  const HARD_SKILLS = ['DMAIC','VSM','DDM','FUTURE'];
+  const SOFT_SKILLS = ['CM','LD','IWA','TC','CCIM'];
+
+  function renderSkillGroup(skills, label, subtotal) {
+    let html = `<div style="font-size:11px;font-weight:600;color:var(--text-primary);margin:10px 0 6px;display:flex;justify-content:space-between;"><span>${label}</span><span style="color:var(--accent-cyan);font-size:10px;">Avg: ${Math.round(subtotal)}%</span></div>`;
+    skills.forEach(comp => {
+      const val = c.competencies[comp];
+      const bench = COMP_BENCHMARKS[comp];
+      const diff = Math.round(val - bench);
+      const aboveBench = val >= bench;
+      let barColor = aboveBench ? 'var(--accent-green)' : 'var(--accent-rose)';
+      if (!aboveBench && val >= bench - 10) barColor = 'var(--accent-amber)';
+      const diffLabel = diff >= 0 ? `+${diff}` : `${diff}`;
+      const diffColor = aboveBench ? 'var(--accent-green)' : 'var(--accent-rose)';
+      html += `
+        <div class="score-row">
+          <span class="score-label">${COMP_LABELS[comp]}</span>
+          <div class="score-bar-bg" style="position:relative;">
+            <div class="score-bar-fill" style="width:${val}%; background:${barColor}"></div>
+            <div style="position:absolute;left:${bench}%;top:-3px;width:2px;height:12px;background:var(--accent-amber);border-radius:1px;opacity:0.7;" title="Benchmark: ${bench}%"></div>
+          </div>
+          <span class="score-value" style="color:${barColor}">${Math.round(val)}%</span>
+          <span style="font-size:10px;width:32px;text-align:right;color:${diffColor};font-weight:600;">${diffLabel}</span>
+        </div>`;
+    });
+    return html;
+  }
+
+  skillsEl.innerHTML = renderSkillGroup(HARD_SKILLS, 'Hard Skills', c.hardSkillsScore) +
+    renderSkillGroup(SOFT_SKILLS, 'Soft Skills', c.softSkillsScore);
+
+  // AI Summary
+  document.getElementById('detail-ai-summary').textContent = generateAISummary(c);
+
+  // Interview Questions
+  const iqEl = document.getElementById('detail-interview-qs');
+  const questions = generateInterviewQuestions(c);
+  iqEl.innerHTML = questions.map((q, i) => `
+    <div style="margin-bottom:10px;padding:10px;background:var(--bg-input);border-radius:8px;border-left:3px solid var(--accent-purple);">
+      <div style="font-size:12px;color:var(--text-primary);line-height:1.5;margin-bottom:4px;">${i+1}. ${q.question}</div>
+      <div style="font-size:10px;color:var(--accent-amber);">Addresses: ${q.gap}</div>
+    </div>
+  `).join('');
+
+  // Shortlist button + notes
+  const shortlistEl = document.getElementById('shortlist-action');
+  if (c.shortlisted) {
+    shortlistEl.innerHTML = `
+      <button class="shortlist-btn remove" onclick="toggleShortlist('${c.id}')">Remove from Shortlist</button>
+      <div style="margin-top:10px;">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:6px;font-weight:600;">Notes</div>
+        <textarea id="candidate-notes" oninput="saveCandidateNotes('${c.id}', this.value)" style="width:100%;min-height:60px;background:var(--bg-input);border:1px solid var(--border);color:var(--text-primary);padding:8px;border-radius:8px;font-size:12px;font-family:inherit;resize:vertical;outline:none;">${c.notes || ''}</textarea>
+      </div>
+    `;
+  } else {
+    shortlistEl.innerHTML = `<button class="shortlist-btn add" onclick="toggleShortlist('${c.id}')">Add to Shortlist</button>`;
+  }
+}
+
+function closeDetail() {
+  document.getElementById('detail-empty').style.display = '';
+  document.getElementById('detail-content').classList.remove('visible');
+  state.selectedCandidate = null;
+}
+
+// ═══════════════════════════════════════════
+// SHORTLIST
+// ═══════════════════════════════════════════
+
+function toggleShortlist(id) {
+  const c = candidates.find(c => c.id === id);
+  if (c) {
+    c.shortlisted = !c.shortlisted;
+    updateSummary();
+    if (state.selectedCandidate && state.selectedCandidate.id === id) {
+      showDetail(c);
+    }
+    updateChart();
+  }
+}
+
+function updateCompareTray() {
+  const shortlisted = candidates.filter(c => c.shortlisted);
+  const tray = document.getElementById('compare-tray');
+  const container = document.getElementById('compare-candidates');
+  const countEl = document.getElementById('selection-count');
+
+  if (shortlisted.length > 0) {
+    tray.classList.add('visible');
+    countEl.textContent = shortlisted.length;
+    container.innerHTML = '';
+    shortlisted.forEach(c => {
+      const hue = c.name.split('').reduce((a, ch) => a + ch.charCodeAt(0), 0) % 360;
+      const chip = document.createElement('div');
+      chip.className = 'compare-chip';
+      chip.innerHTML = `
+        <div style="width:22px;height:22px;border-radius:6px;background:hsl(${hue},60%,30%);color:hsl(${hue},80%,70%);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:9px;flex-shrink:0;">${c.firstName[0]}${c.lastName[0]}</div>
+        <span>${c.firstName} ${c.lastName[0]}.</span>
+        <button class="compare-chip-remove" onclick="toggleShortlist('${c.id}')">&times;</button>
+      `;
+      container.appendChild(chip);
+    });
+  } else {
+    tray.classList.remove('visible');
+  }
+}
+
+// ═══════════════════════════════════════════
+// COMPARE MODAL
+// ═══════════════════════════════════════════
+
+let compareRadars = [];
+
+function shortlistSelected() {
+  // All visible filtered candidates get shortlisted
+  getFilteredCandidates().forEach(c => { c.shortlisted = true; });
+  updateSummary();
+  updateChart();
+}
+
+function openCompare() {
+  const shortlisted = candidates.filter(c => c.shortlisted);
+  if (shortlisted.length === 0) return;
+
+  const modal = document.getElementById('compare-modal');
+  const grid = document.getElementById('compare-grid');
+  grid.innerHTML = '';
+  compareRadars.forEach(ch => ch.destroy());
+  compareRadars = [];
+
+  const cols = Math.min(shortlisted.length, 4);
+  grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+
+  shortlisted.slice(0, 8).forEach((c, i) => {
+    const col = document.createElement('div');
+    col.className = 'compare-col';
+    const hue = c.name.split('').reduce((a, ch) => a + ch.charCodeAt(0), 0) % 360;
+    col.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+        <div style="width:36px;height:36px;border-radius:10px;background:hsl(${hue},60%,25%);color:hsl(${hue},80%,70%);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;">${c.firstName[0]}${c.lastName[0]}</div>
+        <div>
+          <div class="compare-col-name">${c.name}</div>
+          <div style="font-size:11px;color:var(--text-muted)">${c.id}</div>
+        </div>
+      </div>
+      <div class="compare-col-badges">
+        <span class="badge-tier ${c.tier}" style="font-size:10px;padding:2px 8px;">${c.tier === 'strong' ? 'Strong' : c.tier === 'moderate' ? 'Moderate' : 'Dev Needed'}</span>
+        <span class="badge badge-mbti" style="font-size:10px;padding:2px 8px;">Pref: ${c.mbti}</span>
+        <span class="badge badge-riasec" style="font-size:10px;padding:2px 8px;">Int: ${c.riasecCode}</span>
+      </div>
+      <div class="composite-grid" style="margin-bottom:12px;">
+        <div class="composite-item" style="padding:8px;">
+          <div class="composite-value" style="font-size:16px;color:var(--accent-blue)">${Math.round(c.overallSkills)}%</div>
+          <div class="composite-label" style="font-size:8px;">Skills</div>
+        </div>
+        <div class="composite-item" style="padding:8px;">
+          <div class="composite-value" style="font-size:16px;color:var(--accent-cyan)">${Math.round(c.overallPsychometric)}%</div>
+          <div class="composite-label" style="font-size:8px;">Career</div>
+        </div>
+        <div class="composite-item" style="padding:8px;">
+          <div class="composite-value" style="font-size:16px;color:var(--accent-purple)">${Math.round(c.casestudy)}%</div>
+          <div class="composite-label" style="font-size:8px;">Case</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:4px;margin-bottom:12px;">
+        <div class="composite-item" style="padding:6px;">
+          <div class="composite-value" style="font-size:14px;color:var(--accent-cyan)">${c.yearsExperience}y</div>
+          <div class="composite-label" style="font-size:7px;">Experience</div>
+        </div>
+        <div class="composite-item" style="padding:6px;">
+          <div class="composite-value" style="font-size:14px;color:var(--accent-blue)">${c.projectsLed}</div>
+          <div class="composite-label" style="font-size:7px;">Projects</div>
+        </div>
+        <div class="composite-item" style="padding:6px;">
+          <div class="composite-value" style="font-size:14px;color:var(--accent-purple)">${c.certifications}</div>
+          <div class="composite-label" style="font-size:7px;">Certs</div>
+        </div>
+        <div class="composite-item" style="padding:6px;">
+          <div class="composite-value" style="font-size:14px;color:var(--accent-green)">${c.countriesWorked}</div>
+          <div class="composite-label" style="font-size:7px;">Countries</div>
+        </div>
+      </div>
+      <div style="margin-bottom:10px;padding:8px;background:var(--bg-input);border-radius:8px;border-left:3px solid var(--accent-purple);">
+        <div style="font-size:10px;color:var(--text-secondary);line-height:1.5;">${generateCondensedSummary(c)}</div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div style="font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:6px;font-weight:600;">Leadership (H/H/G)</div>
+        ${['Head','Heart','Guts'].map(dim => {
+          const score = c.leadership[dim].score;
+          const color = HHG_COLORS[dim];
+          const isDom = c.dominantHHG === dim;
+          return `<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+            <span style="font-size:10px;width:40px;color:${color};font-weight:${isDom?'700':'500'};">${dim}${isDom?' ★':''}</span>
+            <div style="flex:1;height:5px;background:var(--bg-input);border-radius:3px;overflow:hidden;">
+              <div style="width:${score}%;height:100%;background:${color};border-radius:3px;"></div>
+            </div>
+            <span style="font-size:10px;font-weight:600;color:${color};width:28px;text-align:right;">${Math.round(score)}</span>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="compare-radar-container"><canvas id="compare-radar-${i}"></canvas></div>
+    `;
+    grid.appendChild(col);
+
+    // Create radar after append
+    setTimeout(() => {
+      const ctx = document.getElementById(`compare-radar-${i}`).getContext('2d');
+      const chart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: COMPETENCIES.map(comp => COMP_LABELS[comp]),
+          datasets: [
+            {
+              label: 'Benchmark',
+              data: COMPETENCIES.map(comp => COMP_BENCHMARKS[comp]),
+              backgroundColor: 'rgba(245, 158, 11, 0.05)',
+              borderColor: 'rgba(245, 158, 11, 0.4)',
+              borderWidth: 1.5,
+              borderDash: [4, 3],
+              pointRadius: 0,
+              order: 1
+            },
+            {
+              label: c.name,
+              data: COMPETENCIES.map(comp => c.competencies[comp]),
+              backgroundColor: `hsla(${hue}, 60%, 50%, 0.15)`,
+              borderColor: `hsla(${hue}, 60%, 50%, 0.7)`,
+              borderWidth: 2,
+              pointBackgroundColor: COMPETENCIES.map(comp =>
+                c.competencies[comp] >= COMP_BENCHMARKS[comp] ? '#10b981' : '#f43f5e'
+              ),
+              pointRadius: 3,
+              order: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            r: {
+              min: 0, max: 100,
+              ticks: { display: false, stepSize: 25 },
+              grid: { color: 'rgba(255,255,255,0.06)' },
+              angleLines: { color: 'rgba(255,255,255,0.06)' },
+              pointLabels: { color: '#94a3b8', font: { family: 'Inter', size: 8 } }
+            }
+          }
+        }
+      });
+      compareRadars.push(chart);
+    }, 50);
+  });
+
+  modal.classList.add('visible');
+}
+
+function closeCompare() {
+  document.getElementById('compare-modal').classList.remove('visible');
+}
+
+// Close modal on overlay click
+document.getElementById('compare-modal').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('compare-modal')) closeCompare();
+});
+
+// ═══════════════════════════════════════════
+// VIEW TOGGLE & LIST VIEW
+// ═══════════════════════════════════════════
+
+let listSort = { field: 'compositeScore', asc: false };
+let listChecked = new Set();
+
+function setViewMode(mode, btn) {
+  state.viewMode = mode;
+  document.querySelectorAll('.view-toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  const scatterWrapper = document.getElementById('scatter-wrapper');
+  const listContainer = document.getElementById('list-view-container');
+
+  if (mode === 'scatter') {
+    scatterWrapper.style.display = '';
+    listContainer.classList.remove('visible');
+    updateChart();
+  } else {
+    scatterWrapper.style.display = 'none';
+    listContainer.classList.add('visible');
+    renderListView();
+  }
+}
+
+function sortList(field) {
+  if (listSort.field === field) {
+    listSort.asc = !listSort.asc;
+  } else {
+    listSort.field = field;
+    listSort.asc = field === 'name' || field === 'employer';
+  }
+  renderListView();
+}
+
+function renderListView() {
+  let filtered = getFilteredCandidates();
+
+  // Sort
+  filtered.sort((a, b) => {
+    let va = a[listSort.field];
+    let vb = b[listSort.field];
+    if (typeof va === 'string') {
+      const cmp = va.localeCompare(vb);
+      return listSort.asc ? cmp : -cmp;
+    }
+    return listSort.asc ? va - vb : vb - va;
+  });
+
+  const tbody = document.getElementById('list-tbody');
+  tbody.innerHTML = '';
+
+  filtered.forEach(c => {
+    const tr = document.createElement('tr');
+    if (c.shortlisted) tr.classList.add('shortlisted-row');
+    const hue = c.name.split('').reduce((a, ch) => a + ch.charCodeAt(0), 0) % 360;
+
+    tr.innerHTML = `
+      <td><input type="checkbox" class="list-checkbox" ${listChecked.has(c.id) ? 'checked' : ''} onchange="toggleListCheck('${c.id}', this.checked)" onclick="event.stopPropagation()"></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:28px;height:28px;border-radius:8px;background:hsl(${hue},60%,25%);color:hsl(${hue},80%,70%);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:10px;flex-shrink:0;">${c.firstName[0]}${c.lastName[0]}</div>
+          <div>
+            <div style="font-weight:600;color:var(--text-primary);font-size:12px;">${c.name}</div>
+            <div style="font-size:10px;color:var(--text-muted);">${c.id}</div>
+          </div>
+        </div>
+      </td>
+      <td><span style="font-weight:700;color:${c.compositeScore >= 72 ? 'var(--accent-green)' : c.compositeScore >= 55 ? 'var(--accent-amber)' : 'var(--accent-rose)'};">${Math.round(c.compositeScore)}%</span></td>
+      <td>${Math.round(c.overallSkills)}%</td>
+      <td>${Math.round(c.overallPsychometric)}%</td>
+      <td>
+        <div class="hhg-mini">
+          ${['Head','Heart','Guts'].map(dim => `
+            <div title="${dim}: ${Math.round(c.leadership[dim].score)}%" class="hhg-mini-bar">
+              <div class="hhg-mini-fill" style="width:${c.leadership[dim].score}%;background:${HHG_COLORS[dim]};"></div>
+            </div>
+          `).join('')}
+        </div>
+      </td>
+      <td>${c.yearsExperience}y</td>
+      <td style="font-size:11px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${c.employer}">${c.employer}</td>
+      <td>
+        <span class="badge-tier ${c.tier}" style="font-size:10px;padding:2px 8px;">${c.tier === 'strong' ? 'Strong' : c.tier === 'moderate' ? 'Moderate' : 'Dev'}</span>
+        ${c.shortlisted ? '<span style="color:var(--accent-purple);font-size:10px;margin-left:4px;">★</span>' : ''}
+      </td>
+    `;
+
+    tr.addEventListener('click', (e) => {
+      if (e.target.type === 'checkbox') return;
+      showDetail(c);
+    });
+
+    tbody.appendChild(tr);
+  });
+
+  // Update sort arrow display
+  document.querySelectorAll('.list-table th').forEach(th => th.classList.remove('sorted'));
+}
+
+function toggleListCheck(id, checked) {
+  if (checked) listChecked.add(id);
+  else listChecked.delete(id);
+}
+
+function toggleAllChecked(checked) {
+  const filtered = getFilteredCandidates();
+  if (checked) {
+    filtered.forEach(c => listChecked.add(c.id));
+  } else {
+    listChecked.clear();
+  }
+  renderListView();
+}
+
+function compareChecked() {
+  // Temporarily shortlist checked candidates for compare, then open
+  listChecked.forEach(id => {
+    const c = candidates.find(c => c.id === id);
+    if (c) c.shortlisted = true;
+  });
+  updateSummary();
+  updateChart();
+  openCompare();
+}
+
+function shortlistChecked() {
+  listChecked.forEach(id => {
+    const c = candidates.find(c => c.id === id);
+    if (c) c.shortlisted = true;
+  });
+  listChecked.clear();
+  updateSummary();
+  updateChart();
+  renderListView();
+}
+
+// ═══════════════════════════════════════════
+// NOTES & EXPORT
+// ═══════════════════════════════════════════
+
+function saveCandidateNotes(id, text) {
+  const c = candidates.find(c => c.id === id);
+  if (c) c.notes = text;
+}
+
+function exportShortlistCSV() {
+  const shortlisted = candidates.filter(c => c.shortlisted);
+  if (shortlisted.length === 0) { alert('No shortlisted candidates to export.'); return; }
+
+  const headers = ['Name','ID','Composite','Skills Fit','Career Alignment','Hard Skills','Soft Skills','Head','Heart','Guts','Experience','Employer','Tier','Notes'];
+  const rows = shortlisted.map(c => [
+    c.name, c.id,
+    Math.round(c.compositeScore), Math.round(c.overallSkills), Math.round(c.overallPsychometric),
+    Math.round(c.hardSkillsScore), Math.round(c.softSkillsScore),
+    Math.round(c.leadership.Head.score), Math.round(c.leadership.Heart.score), Math.round(c.leadership.Guts.score),
+    c.yearsExperience, c.employer, c.tier,
+    '"' + (c.notes || '').replace(/"/g, '""') + '"'
+  ]);
+
+  const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'dhl-shortlist-export.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportComparison() {
+  window.print();
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+
+// Populate employer filter dropdown
+const employerSet = new Set(candidates.map(c => c.employer));
+const employerSelect = document.getElementById('employer-filter');
+[...employerSet].sort().forEach(emp => {
+  const opt = document.createElement('option');
+  opt.value = emp;
+  opt.textContent = emp;
+  employerSelect.appendChild(opt);
+});
+
+updateSummary();
+createChart();
+</script>
+</body>
+</html>
